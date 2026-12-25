@@ -14,21 +14,64 @@
 const ctx = document.getElementById('c').getContext('2d');
 const INK = '#221c22';
 
-function drawSanspedia(x, y, s, squash) {
+function drawFace(face, t) {
+  ctx.strokeStyle = INK; ctx.fillStyle = INK; ctx.lineCap = 'round';
+
+  if (face === 'shocked') {
+    for (const dx of [-52, 52]) {
+      ctx.fillStyle = '#fff'; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.arc(dx, -110, 38, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.arc(dx, -110, 11, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.beginPath(); ctx.ellipse(0, -28, 26, 36, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '900 90px Arial'; ctx.textAlign = 'center';
+    ctx.fillText('!', 205, -210); ctx.fillText('!', -205, -210);
+  }
+  else if (face === 'thinking') {
+    for (const dx of [-52, 52]) {
+      ctx.beginPath(); ctx.ellipse(dx + 14, -105, 18, 30, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.lineWidth = 11;
+    ctx.beginPath(); ctx.moveTo(-95, -168); ctx.lineTo(-25, -152); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(25, -160); ctx.lineTo(95, -160); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-28, -35); ctx.lineTo(28, -42); ctx.stroke();
+    const bob = Math.sin(t / 300) * 12;
+    ctx.font = '900 110px Arial'; ctx.textAlign = 'center';
+    ctx.fillText('?', 190, -235 + bob);
+  }
+  else if (face === 'happy') {
+    ctx.lineWidth = 13;
+    for (const dx of [-52, 52]) {
+      ctx.beginPath(); ctx.arc(dx, -95, 30, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+    }
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(0, -52, 48, 0, Math.PI); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#FF7B9C';
+    ctx.beginPath(); ctx.ellipse(0, -22, 28, 14, 0, 0, Math.PI); ctx.fill();
+  }
+  else {
+    for (const dx of [-52, 52]) {
+      ctx.beginPath(); ctx.ellipse(dx, -105, 21, 34, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(dx + 7, -118, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = INK;
+    }
+    ctx.lineWidth = 11;
+    ctx.beginPath(); ctx.arc(0, -48, 42, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+  }
+}
+
+function drawSanspedia(x, y, s, squash, face, t) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(s * (2 - squash), s * squash);
-  ctx.lineWidth = 14;
-  ctx.strokeStyle = INK;
-  ctx.lineJoin = 'round';
+  ctx.strokeStyle = INK; ctx.lineJoin = 'round';
 
-  // kaki
-  ctx.lineCap = 'round';
-  ctx.lineWidth = 26;
+  ctx.lineCap = 'round'; ctx.lineWidth = 26;
   ctx.beginPath(); ctx.moveTo(-55, 210); ctx.lineTo(-70, 330); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(55, 210); ctx.lineTo(70, 330); ctx.stroke();
 
-  // sepatu
   ctx.lineWidth = 12;
   for (const dx of [-70, 70]) {
     ctx.fillStyle = '#fff';
@@ -39,26 +82,21 @@ function drawSanspedia(x, y, s, squash) {
     ctx.strokeStyle = INK; ctx.lineWidth = 12;
   }
 
-  // badan hitam
   ctx.fillStyle = '#151515';
   ctx.beginPath(); ctx.roundRect(-105, 40, 210, 190, 55); ctx.fill(); ctx.stroke();
 
-  // logo S kuning
   ctx.fillStyle = '#FFD21F';
-  ctx.font = '900 105px Arial';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '900 105px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText('S', 0, 140);
 
-  // tangan putih
-  ctx.fillStyle = '#fff';
+  const armY = face === 'shocked' ? -10 : 130;
+  ctx.fillStyle = '#fff'; ctx.lineWidth = 12;
   for (const dx of [-150, 150]) {
-    ctx.beginPath(); ctx.arc(dx, 130, 48, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(dx, armY, 48, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   }
 
-  // kepala putih besar
   ctx.beginPath(); ctx.arc(0, -95, 150, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-  // jambul 3 helai
   ctx.fillStyle = INK;
   ctx.beginPath();
   ctx.moveTo(-45, -228); ctx.lineTo(-70, -305); ctx.lineTo(-12, -248);
@@ -66,28 +104,24 @@ function drawSanspedia(x, y, s, squash) {
   ctx.lineTo(78, -298); ctx.lineTo(52, -222);
   ctx.closePath(); ctx.fill();
 
-  // mata
-  ctx.fillStyle = INK;
-  for (const dx of [-52, 52]) {
-    ctx.beginPath(); ctx.ellipse(dx, -105, 21, 34, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.arc(dx + 7, -118, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = INK;
-  }
-
-  // mulut senyum
-  ctx.lineWidth = 11;
-  ctx.beginPath(); ctx.arc(0, -48, 42, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-
+  drawFace(face, t);
   ctx.restore();
 }
 
+const faces = ['normal', 'shocked', 'thinking', 'happy'];
+
 function frame(t) {
   ctx.clearRect(0, 0, 1080, 1920);
+  const face = faces[Math.floor(t / 2000) % faces.length];
   const bounce = Math.abs(Math.sin(t / 280));
-  const y = 900 - bounce * 130;
-  const squash = 1 - (1 - bounce) * 0.16;
-  drawSanspedia(540, y, 1.35, squash);
+  const y = 900 - bounce * 110;
+  const squash = 1 - (1 - bounce) * 0.13;
+  drawSanspedia(540, y, 1.35, squash, face, t);
+
+  ctx.fillStyle = '#fff';
+  ctx.font = '900 64px Arial'; ctx.textAlign = 'center';
+  ctx.fillText(face, 540, 1620);
+
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
